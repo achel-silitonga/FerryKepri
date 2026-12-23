@@ -1,0 +1,24 @@
+$kind: http-request
+url: "{{baseUrl}}/books?type=non-fiction"
+method: GET
+queryParams:
+  type: non-fiction
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status code is 200", () => {
+          pm.response.to.have.status(200);
+      });
+      const response = pm.response.json();
+      const book = response.filter(b => b.available === true)[0];
+      console.log(book);
+      if (book) { pm.globals.set("bookId", book.id); }
+      pm.test("Book found", () => {
+          pm.expect(book).to.be.an("object");
+          pm.expect(book.available).to.be.true;
+          pm.expect(book.type).to.eql("non-fiction");
+      });
+    language: text/javascript
+order: 3000
